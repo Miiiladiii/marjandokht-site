@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"
 git add -A && git commit -qm "${1:-update}" ; git push -q
 D=/tmp/marjan-dist; rm -rf $D && mkdir -p $D/public
-cp -R index.html send.html style.css sw.js site.json products.json images $D/public/ 2>/dev/null
+cp -R index.html admin.html send.html style.css sw.js site.json products.json images $D/public/ 2>/dev/null
 cat > $D/wrangler.toml <<T
 name = "marjandokht"
 compatibility_date = "2024-11-01"

@@ -3,7 +3,7 @@
 cd "$(dirname "$0")"; fail=0
 bad(){ echo "FAIL: $1"; fail=1; }
 for B in https://marjandokht.atremandegar.workers.dev https://miiiladiii.github.io/marjandokht-site; do
- for p in "" send.html style.css sw.js site.json products.json; do
+ for p in "" admin.html send.html style.css sw.js site.json products.json; do
   c=$(curl -sL -o /dev/null -m 15 -w "%{http_code}" "$B/$p"); [ "$c" = 200 ] || bad "$B/$p -> $c"; done
  # every product image loads, is a real jpeg, correct size, not tiny
  python3 - "$B" <<'PY' || fail=1
@@ -23,7 +23,7 @@ sys.exit(0 if ok else 1)
 PY
 done
 # local files must equal live files
-for f in index.html send.html style.css products.json site.json sw.js; do
+for f in index.html admin.html send.html style.css products.json site.json sw.js; do
  a=$(curl -sL -m 15 https://marjandokht.atremandegar.workers.dev/$f | md5); b=$(md5 -q $f); [ "$a" = "$b" ] || bad "live $f differs from local (not deployed?)"; done
 # order/send API: submit test, read back, delete
 A=https://marjandokht-api.atremandegar.workers.dev; K=$(cat ~/.config/marjandokht/admin_key)
