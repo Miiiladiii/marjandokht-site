@@ -1,0 +1,6 @@
+name = "marjandokht-api"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+[[kv_namespaces]]
+binding = "KV"
+id = "cbd9dee25b5547d598aa731b2a11e98c"
