@@ -26,3 +26,16 @@ footer{text-align:center;padding:30px;color:var(--muted);font-size:.9rem}
 #modal .box{background:var(--card);max-width:760px;width:100%;max-height:92vh;overflow:auto;border-radius:16px;padding:20px}
 #modal img{width:100%;border-radius:10px;margin-bottom:10px}
 .x{float:left;border:0;background:none;font-size:1.6rem;cursor:pointer}
+
+header.hero{position:relative;min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;overflow:hidden;color:#fff7ea;padding:0;
+background:radial-gradient(ellipse at 70% 20%,#e0912f 0,transparent 45%),radial-gradient(ellipse at 20% 80%,#9b2d30 0,transparent 50%),linear-gradient(160deg,#5a1f27,#8c3b4a 45%,#c2561f)}
+.hero h1{color:#fff7ea;font-size:clamp(3rem,12vw,7rem);line-height:1.2;text-shadow:0 4px 30px #0006}
+.hero p{color:#f6dfc0;font-size:1.2rem}.hero .sub{margin:14px 0 28px;font-size:1rem;letter-spacing:.05em}
+.hero .orn{font-size:2.4rem;color:#f0c27a}.hero-in{position:relative;z-index:2;padding:20px}
+.hero .btn{font-size:1.1rem;padding:12px 34px}
+.down{position:absolute;bottom:22px;left:0;right:0;font-size:1.8rem;animation:b 1.6s infinite;z-index:2}
+@keyframes b{50%{transform:translateY(8px)}}
+.leaves i{position:absolute;top:-40px;border-radius:0 80% 0 80%;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(115vh) rotate(540deg) translateX(60px)}}
+@media(prefers-reduced-motion:reduce){.leaves i,.down{animation:none}}
+#shop{scroll-margin-top:0}html{scroll-behavior:smooth}nav{padding-top:34px}

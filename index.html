@@ -4,7 +4,10 @@
 <title>مرجان‌دخت | هنر دست‌ساز</title>
 <meta name="description" content="دیوارکوب، پتینه هنری و گوشواره دست‌ساز مرجان‌دخت">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><h1 id="name"></h1><div class="orn">✦ ✦ ✦</div><p id="tag"></p></header>
+<header class="hero"><div class="leaves" aria-hidden="true"></div>
+<div class="hero-in"><div class="orn">❦</div><h1 id="name"></h1><p id="tag"></p><p class="sub">دیوارکوب · پتینهٔ هنری · گوشوارهٔ دست‌ساز</p><a class="btn alt" href="#shop">دیدن کارها</a></div>
+<div class="down">↓</div></header>
+<div id="shop"></div>
 <nav id="cats"></nav>
 <main><div class="grid" id="grid"></div>
 <section class="about"><div class="orn">✦</div><h2>دربارهٔ هنرمند</h2><p id="about"></p><p id="contact" style="margin-top:14px"></p></section></main>
@@ -24,5 +27,7 @@ function show(id){const p=P.find(x=>x.id==id);
 Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
  S=s;P=p;$('name').textContent=s.name;$('tag').textContent=s.tagline;$('about').textContent=s.about;
  $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
- draw();});
+ draw();leaves();});
+function leaves(){const c=document.querySelector('.leaves'),cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c'];
+ for(let i=0;i<22;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;width:${14+Math.random()*22}px;height:${14+Math.random()*22}px;background:${cols[i%5]};animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*15}s;opacity:${.5+Math.random()*.4}`;c.appendChild(s)}}
 </script></body></html>
