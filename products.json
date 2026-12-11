@@ -4,9 +4,119 @@
   "title": "دیوارکوب پتینه",
   "category": "پتینه هنری",
   "price": "",
-  "desc": "تلفیق نقاشی و دکوپاژ",
+  "desc": "دیوارکوب پتینه\nجنس سفال\nتلفیق دکوپاژ و نقاشی\nسایز ۲۵×۲۵",
   "images": [
    "images/p-patine-1.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeMR",
+  "title": "دیوارکوب دختر و گربهٔ سیاه",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeMR.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeMS",
+  "title": "دیوارکوب بانو و گربه (ورق طلا)",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeMS.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeOA",
+  "title": "دیوارکوب پیتزا",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeOA.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-Depz",
+  "title": "دیوارکوب سرو و آهو",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-Depz.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-Dep0",
+  "title": "دیوارکوب گل و مرغ",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-Dep0.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DfN8",
+  "title": "دیوارکوب بانوی راه‌راه",
+  "category": "دیوارکوب",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DfN8.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeYo",
+  "title": "گوشوارهٔ فریدا",
+  "category": "گوشواره",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeYo.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeXj",
+  "title": "گوشوارهٔ دختر و گربه",
+  "category": "گوشواره",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeXj.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-DeXi",
+  "title": "گوشوارهٔ گل‌های زرد",
+  "category": "گوشواره",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-DeXi.jpg"
+  ],
+  "sold": false
+ },
+ {
+  "id": "ig-Df2mu",
+  "title": "قالیچهٔ نقاشی‌شده",
+  "category": "نقاشی",
+  "price": "",
+  "desc": "دست‌ساز، کار مرجان‌دخت. برای قیمت و جزئیات پیام بدهید.",
+  "images": [
+   "images/ig-Df2mu.jpg"
   ],
   "sold": false
  }
