@@ -1,6 +1,13 @@
 #!/bin/bash
-# Publish to every mirror. Run after any change.
+# Publish to every mirror (GitHub Pages + Cloudflare). Run after any change.
 cd "$(dirname "$0")"
 git add -A && git commit -qm "${1:-update}" ; git push -q
-rm -rf /tmp/marjan-dist && mkdir /tmp/marjan-dist && cp -R index.html send.html style.css sw.js site.json products.json images /tmp/marjan-dist/ 2>/dev/null
-(cd worker && npx --yes wrangler pages deploy /tmp/marjan-dist --project-name marjandokht --branch main --commit-dirty=true 2>&1 | tail -3)
+D=/tmp/marjan-dist; rm -rf $D && mkdir -p $D/public
+cp -R index.html send.html style.css sw.js site.json products.json images $D/public/ 2>/dev/null
+cat > $D/wrangler.toml <<T
+name = "marjandokht"
+compatibility_date = "2024-11-01"
+[assets]
+directory = "./public"
+T
+(cd $D && npx --yes wrangler deploy 2>&1 | sed 's/\x1b\[[0-9;]*m//g' | grep -E "https://|Error|ERROR")
