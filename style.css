@@ -114,3 +114,23 @@ nav{background:#ffffff66;box-shadow:0 8px 30px #6b2a2e18}
 #modal .box{box-shadow:0 30px 80px #2a0a1477}
 .price{color:#a3374f}
 @media(prefers-reduced-motion:reduce){.leaves i{animation:none}}
+
+/* ================= LITE: no heavy effects (blur, blend, fixed overlays) ================= */
+body::after{display:none}
+body::before{position:absolute;z-index:-1;height:2600px;inset:0 0 auto 0}
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.hero-in{background:#3a12266b;box-shadow:0 12px 30px #2a0a1455}
+nav{background:#fffffff0;box-shadow:0 4px 14px #6b2a2e22}
+.vals div,section.about{background:#ffffffe6;box-shadow:0 4px 14px #6b2a2e14}
+.card{box-shadow:0 4px 14px #6b2a2e1a;transition:none}.card:hover{transform:none;box-shadow:0 6px 18px #6b2a2e30}
+.card .ph{transition:none;box-shadow:none;overflow:hidden}.card:hover .ph{transform:none}
+.card .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.card::after{background:#000000a0}
+.hero h1{filter:none}
+.fr{box-shadow:none;transition:none}.fr:hover{transform:none}
+.reel{-webkit-mask:none;mask:none}
+.leaves i,.track{will-change:transform}
+body.off .leaves i,body.off .track{animation-play-state:paused}
+#modal{background:#2a0a14cc}
+.btn{box-shadow:none;transition:none}.btn:hover{transform:none;box-shadow:none}
+section.vals,section.about,footer{content-visibility:auto;contain-intrinsic-size:auto 400px}

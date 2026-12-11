@@ -41,7 +41,7 @@ const money=p=>p?Number(p).toLocaleString('fa-IR')+' تومان':'قیمت: پی
 let _sig='';function reel(){const L=P.filter(p=>p.images[0]&&!p.sold);const sig=L.map(p=>p.images[0]).join();if(sig===_sig)return;_sig=sig;const one=L.map(p=>`<div class="fr" onclick="show('${p.id}')"><img src="${p.images[0]}" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async"></div>`).join('');$('track').innerHTML=one+one}
 function draw(){reel();
  $('cats').innerHTML=['همه',...S.categories].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join('');
- $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph" style="background-image:url('${p.images[0]||''}')"></div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
+ $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph">${p.images[0]?`<img src="${p.images[0]}" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="400" height="400">`:'✦'}</div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
 }
 function show(id){const p=P.find(x=>x.id==id);
  $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
@@ -56,7 +56,8 @@ document.getElementById('cf').onsubmit=async e=>{e.preventDefault();const s=docu
 function giftAsk(){cp.value='هدیهٔ یلدا'}
 function customAsk(){cp.value='سفارش اختصاصی'}
 function ask(id){const p=P.find(x=>x.id==id);modal.classList.remove('open');cp.value=p?p.title:'';document.getElementById('contactbox').scrollIntoView({behavior:'smooth'})}
-function leaves(){const c=document.querySelector('.leaves');if(!c)return;const n=innerWidth<600?16:28,cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c','#b5651d'];
+function leaves(){const c=document.querySelector('.leaves');if(!c)return;const n=innerWidth<600?8:14,cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c','#b5651d'];
  for(let i=0;i<n;i++){const s=document.createElement('i'),z=14+Math.random()*20;s.style.cssText=`left:${Math.random()*100}%;width:${z}px;height:${z}px;background:${cols[i%6]};opacity:${.55+Math.random()*.4};animation-duration:${9+Math.random()*9}s;animation-delay:${-Math.random()*16}s`;c.appendChild(s)}}
+if('IntersectionObserver' in window){const hd=document.querySelector('header.hero');new IntersectionObserver(e=>{document.body.classList.toggle('off',!e[0].isIntersecting)}).observe(hd)}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
