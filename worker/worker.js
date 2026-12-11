@@ -11,6 +11,6 @@ export default{async fetch(req,env){
   await env.KV.put('sub:'+String(rec.ts).padStart(15,'0'),JSON.stringify(rec));
   return J({ok:true});}
  if(req.headers.get('x-key')!==env.ADMIN_KEY)return J({error:'no'},401);
- if(u.pathname==='/api/list'){const l=await env.KV.list({prefix:'sub:'});const out=[];for(const k of l.keys){out.push({key:k.name,...JSON.parse(await env.KV.get(k.name))})}return J(out);}
+ if(u.pathname==='/api/list'){const l=await env.KV.list({prefix:'sub:'});const out=[];for(const k of l.keys){const v=await env.KV.get(k.name);if(v)out.push({key:k.name,...JSON.parse(v)})}return J(out);}
  if(u.pathname==='/api/del'&&req.method==='DELETE'){await env.KV.delete(u.searchParams.get('key'));return J({ok:true});}
  return J({error:'nf'},404);}};
