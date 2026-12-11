@@ -1,6 +1,7 @@
 #!/bin/bash
 # Publish to every mirror (GitHub Pages + Cloudflare). Run after any change.
 cd "$(dirname "$0")"
+python3 sync.py
 python3 build.py
 git add -A && git commit -qm "${1:-update}" ; git push -q
 D=/tmp/marjan-dist; rm -rf $D && mkdir -p $D/public

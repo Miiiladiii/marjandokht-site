@@ -35,24 +35,29 @@
 <footer>پیام بدهید تا کار سفارشی هم بسازیم ✦ © مرجان‌دخت</footer>
 <div id="modal"><div class="box"><button class="x" onclick="modal.classList.remove('open')">×</button><div id="mb"></div></div></div>
 <script>
+const API='https://marjandokht-api.atremandegar.workers.dev';let SMAP={};
+const jget=(u,n=3)=>fetch(u).then(r=>{if(!r.ok)throw 0;return r.json()}).catch(e=>n>1?new Promise(r=>setTimeout(r,800)).then(()=>jget(u,n-1)):Promise.reject(e));
+function imgFail(i){const n=+i.dataset.f||0;i.dataset.f=n+1;if(n>=3){i.style.opacity='.15';return}const s=i.getAttribute('src').split('&r=')[0].split('?r=')[0],b=s.split('/').pop().split('?')[0];
+ if(n==0){const alt=/^https?:/.test(s)?SMAP[b]:API+'/img/'+b;if(alt&&alt!==s){i.src=alt;return}}
+ setTimeout(()=>{i.src=s+(s.includes('?')?'&':'?')+'r='+Date.now()},1200*n+600)}
 const $=id=>document.getElementById(id);const YALDA=Date.now()<Date.parse('2026-12-22T00:00:00+03:30');let S,P,cat='همه';
 const wa=(t)=>S.whatsapp?`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`:`https://ig.me/m/${S.instagram}`;
 const money=p=>p?Number(p).toLocaleString('fa-IR')+' تومان':'قیمت: پیام بدهید';
-let _sig='';function reel(){const L=P.filter(p=>p.images[0]&&!p.sold);const sig=L.map(p=>p.images[0]).join();if(sig===_sig)return;_sig=sig;const one=L.map(p=>`<div class="fr" onclick="show('${p.id}')"><img src="${p.images[0]}" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async"></div>`).join('');$('track').innerHTML=one+one}
+let _sig='';function reel(){const L=P.filter(p=>p.images[0]&&!p.sold);const sig=L.map(p=>p.images[0]).join();if(sig===_sig)return;_sig=sig;const one=L.map(p=>`<div class="fr" onclick="show('${p.id}')"><img src="${p.images[0]}" onerror="imgFail(this)" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async"></div>`).join('');$('track').innerHTML=one+one}
 function draw(){reel();
  $('cats').innerHTML=['همه',...S.categories].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join('');
- $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph">${p.images[0]?`<img src="${p.images[0]}" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="400" height="400">`:'✦'}</div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
+ $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph">${p.images[0]?`<img src="${p.images[0]}" onerror="imgFail(this)" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="400" height="400">`:'✦'}</div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
 }
 function show(id){const p=P.find(x=>x.id==id);
- $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
+ $('mb').innerHTML=p.images.map(i=>`<img src="${i}" onerror="imgFail(this)" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
  modal.classList.add('open');}
-Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
+Promise.all([jget('site.json'),jget('products.json')]).then(([s,p])=>{SMAP={};p.forEach(x=>x.images.forEach(u=>{SMAP[u.split('/').pop().split('?')[0]]=u}));
  S=s;P=p;if(YALDA){$('name').textContent='هدیهٔ یلدا';$('tag').textContent='یک کار دست‌ساز، هدیه‌ای که سال‌ها می‌ماند';$('ban-ic').textContent='🍉';$('ban-sub').textContent='سفارش اختصاصی هم می‌پذیریم';$('ban-cta').style.display='inline-block'}else{$('name').textContent=s.name;$('tag').textContent=s.tagline}$('about').textContent=s.about;
  $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
  draw();leaves();
- fetch('https://marjandokht-api.atremandegar.workers.dev/api/products').then(r=>r.ok?r.json():0).then(a=>{if(Array.isArray(a)&&a.length&&JSON.stringify(a)!==JSON.stringify(P)){P=a;draw()}}).catch(()=>{});});
+ fetch(API+'/api/products').then(r=>r.ok?r.json():0).then(a=>{if(Array.isArray(a)&&a.length){a.forEach(x=>x.images=x.images.map(u=>SMAP[u.split('/').pop().split('?')[0]]||u));if(JSON.stringify(a)!==JSON.stringify(P)){P=a;draw()}}}).catch(()=>{});}).catch(()=>{$('grid').innerHTML='<div style="grid-column:1/-1;text-align:center;padding:30px">بارگذاری کامل نشد. <a class="btn" href="" onclick="location.reload();return false">تلاش دوباره</a></div>'});
 document.getElementById('cf').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('cs');s.textContent='در حال ارسال…';
- try{const r=await fetch('https://marjandokht-api.atremandegar.workers.dev/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'message',name:cn.value,contact:cc.value,product:cp.value,desc:cm.value,hp:hp.value})});if(!r.ok)throw 0;s.textContent='پیامت ارسال شد، به‌زودی جواب می‌دهیم 🌷';e.target.reset()}catch{s.textContent='ارسال نشد. لطفاً از دکمهٔ واتساپ یا اینستاگرام پیام بده.'}};
+ try{const r=await fetch(API+'/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'message',name:cn.value,contact:cc.value,product:cp.value,desc:cm.value,hp:hp.value})});if(!r.ok)throw 0;s.textContent='پیامت ارسال شد، به‌زودی جواب می‌دهیم 🌷';e.target.reset()}catch{s.textContent='ارسال نشد. لطفاً از دکمهٔ واتساپ یا اینستاگرام پیام بده.'}};
 function giftAsk(){cp.value='هدیهٔ یلدا'}
 function customAsk(){cp.value='سفارش اختصاصی'}
 function ask(id){const p=P.find(x=>x.id==id);modal.classList.remove('open');cp.value=p?p.title:'';document.getElementById('contactbox').scrollIntoView({behavior:'smooth'})}
