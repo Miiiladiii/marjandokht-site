@@ -26,10 +26,11 @@ function draw(){
 function show(id){const p=P.find(x=>x.id==id);
  $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش / پرسش</a>`}`;
  modal.classList.add('open');}
-Promise.all([fetch('site.json').then(r=>r.json()),fetch('https://marjandokht-api.atremandegar.workers.dev/api/products',{signal:AbortSignal.timeout(4000)}).then(r=>r.ok?r.json():Promise.reject()).then(a=>Array.isArray(a)&&a.length?a:Promise.reject()).catch(()=>fetch('products.json').then(r=>r.json()))]).then(([s,p])=>{
+Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
  S=s;P=p;$('name').textContent=s.name;$('tag').textContent=s.tagline;$('about').textContent=s.about;
  $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
- draw();leaves();});
+ draw();leaves();
+ fetch('https://marjandokht-api.atremandegar.workers.dev/api/products').then(r=>r.ok?r.json():0).then(a=>{if(Array.isArray(a)&&a.length&&JSON.stringify(a)!==JSON.stringify(P)){P=a;draw()}}).catch(()=>{});});
 function leaves(){const c=document.querySelector('.leaves'),cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c'];
  for(let i=0;i<22;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;width:${14+Math.random()*22}px;height:${14+Math.random()*22}px;background:${cols[i%5]};animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*15}s;opacity:${.5+Math.random()*.4}`;c.appendChild(s)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
