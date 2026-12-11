@@ -28,6 +28,6 @@ for f in index.html send.html style.css products.json site.json sw.js; do
 # order/send API: submit test, read back, delete
 A=https://marjandokht-api.atremandegar.workers.dev; K=$(cat ~/.config/marjandokht/admin_key)
 [ "$(curl -s -m 15 -X POST $A/api/submit -H 'content-type: application/json' -d '{"type":"feedback","desc":"selftest"}')" = '{"ok":true}' ] || bad "api submit"
-key=$(curl -s -m 15 $A/api/list -H "x-key: $K" | python3 -c "import sys,json;print([x['key'] for x in json.load(sys.stdin) if x['desc']=='selftest'][0])" 2>/dev/null)
-[ -n "$key" ] && curl -s -m 15 -X DELETE "$A/api/del?key=$key" -H "x-key: $K" >/dev/null || bad "api list/delete"
+key=""; for i in $(seq 1 15); do key=$(curl -s -m 15 $A/api/list -H "x-key: $K" -A m | python3 -c "import sys,json;print(([x['key'] for x in json.load(sys.stdin) if x.get('desc')=='selftest']+[''])[0])" 2>/dev/null); [ -n "$key" ] && break; sleep 3; done
+if [ -n "$key" ]; then curl -s -m 15 -X DELETE "$A/api/del?key=$key" -H "x-key: $K" -A m >/dev/null; else bad "api list (submission not readable)"; fi
 [ $fail = 0 ] && echo "ALL OK" || echo "PROBLEMS FOUND"
