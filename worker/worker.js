@@ -1,7 +1,10 @@
 // Free Cloudflare Worker + KV: submissions from Marjan, live product list, product images.
 const CORS={'access-control-allow-origin':'*','access-control-allow-headers':'content-type,x-key','access-control-allow-methods':'GET,POST,PUT,DELETE,OPTIONS'};
 const J=(o,s=200,h={})=>new Response(JSON.stringify(o),{status:s,headers:{...CORS,'content-type':'application/json',...h}});
-export default{async fetch(req,env){
+async function notify(env,text){ // Bale bot message to Marjan (silent no-op until BALE_TOKEN / BALE_CHAT are set)
+ if(!env.BALE_TOKEN||!env.BALE_CHAT)return;
+ try{await fetch('https://tapi.bale.ai/bot'+env.BALE_TOKEN+'/sendMessage',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({chat_id:env.BALE_CHAT,text})})}catch{}}
+export default{async fetch(req,env,ctx){
  const u=new URL(req.url);
  if(req.method==='OPTIONS')return new Response(null,{headers:CORS});
  // ---- public ----
@@ -11,6 +14,8 @@ export default{async fetch(req,env){
   if(d.hp)return J({ok:true}); // spam trap
   const rec={ts:Date.now(),type:['feedback','message'].includes(d.type)?d.type:'product',name:String(d.name||'').slice(0,100),contact:String(d.contact||'').slice(0,60),product:String(d.product||'').slice(0,200),title:String(d.title||'').slice(0,200),category:String(d.category||'').slice(0,50),price:String(d.price||'').slice(0,30),desc:String(d.desc||'').slice(0,3000),images:(Array.isArray(d.images)?d.images:[]).slice(0,10).filter(x=>typeof x==='string'&&x.startsWith('data:image/'))};
   await env.KV.put('sub:'+String(rec.ts).padStart(15,'0'),JSON.stringify(rec));
+  const label={message:'پیام جدید از مشتری',feedback:'نظر جدید دربارهٔ سایت',product:'کار جدید ارسال شد'}[rec.type];
+  ctx.waitUntil(notify(env,'🔔 '+label+(rec.name?'\n'+rec.name:'')+(rec.contact?' '+rec.contact:'')+(rec.desc?'\n'+rec.desc.slice(0,200):'')+'\n\nپنل: https://marjandokht.atremandegar.workers.dev/admin'));
   return J({ok:true});}
  if(u.pathname==='/api/products'&&req.method==='GET'){
   const v=await env.KV.get('products');return v?new Response(v,{headers:{...CORS,'content-type':'application/json','cache-control':'public,max-age=30'}}):J({error:'none'},404);}

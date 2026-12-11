@@ -39,3 +39,5 @@ background:radial-gradient(ellipse at 70% 20%,#e0912f 0,transparent 45%),radial-
 @keyframes fall{to{transform:translateY(115vh) rotate(540deg) translateX(60px)}}
 @media(prefers-reduced-motion:reduce){.leaves i,.down{animation:none}}
 #shop{scroll-margin-top:0}html{scroll-behavior:smooth}nav{padding-top:34px}
+.vals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;max-width:1000px;margin:10px auto 30px;padding:0 16px;text-align:center}
+.vals div{background:#fff;border-radius:14px;padding:18px;box-shadow:0 3px 12px #0000000d}.vals b{color:var(--accent)}.vals a{color:var(--accent);font-weight:700}
