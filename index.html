@@ -12,6 +12,14 @@
 <div id="shop"></div>
 <nav id="cats"></nav>
 <main><div class="grid" id="grid"></div>
+<section class="about" id="contactbox"><div class="orn">✦</div><h2>پیام به مرجان‌دخت</h2><p>سؤال یا سفارش داری؟ پیامت را بنویس تا جوابت را بدهیم.</p>
+<form id="cf" style="display:grid;gap:10px;margin-top:14px;text-align:right">
+<input id="cn" placeholder="اسم شما" required style="padding:12px;border:1px solid #d8c9b8;border-radius:12px;font:inherit">
+<input id="cc" placeholder="شمارهٔ موبایل (برای جواب)" inputmode="tel" required style="padding:12px;border:1px solid #d8c9b8;border-radius:12px;font:inherit">
+<input id="cp" placeholder="دربارهٔ کدام کار؟ (اختیاری)" style="padding:12px;border:1px solid #d8c9b8;border-radius:12px;font:inherit">
+<input id="hp" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+<textarea id="cm" rows="4" placeholder="پیام شما" required style="padding:12px;border:1px solid #d8c9b8;border-radius:12px;font:inherit"></textarea>
+<button class="btn" style="font-size:1rem">ارسال پیام</button><div id="cs" style="text-align:center;font-weight:700"></div></form></section>
 <section class="about"><div class="orn">✦</div><h2>دربارهٔ هنرمند</h2><p id="about"></p><p id="contact" style="margin-top:14px"></p></section></main>
 <footer>پیام بدهید تا کار سفارشی هم بسازیم ✦ © مرجان‌دخت</footer>
 <div id="modal"><div class="box"><button class="x" onclick="modal.classList.remove('open')">×</button><div id="mb"></div></div></div>
@@ -24,13 +32,16 @@ function draw(){
  $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph" style="background-image:url('${p.images[0]||''}')"></div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
 }
 function show(id){const p=P.find(x=>x.id==id);
- $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش / پرسش</a>`}`;
+ $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
  modal.classList.add('open');}
 Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
  S=s;P=p;$('name').textContent=s.name;$('tag').textContent=s.tagline;$('about').textContent=s.about;
  $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
  draw();leaves();
  fetch('https://marjandokht-api.atremandegar.workers.dev/api/products').then(r=>r.ok?r.json():0).then(a=>{if(Array.isArray(a)&&a.length&&JSON.stringify(a)!==JSON.stringify(P)){P=a;draw()}}).catch(()=>{});});
+document.getElementById('cf').onsubmit=async e=>{e.preventDefault();const s=document.getElementById('cs');s.textContent='در حال ارسال…';
+ try{const r=await fetch('https://marjandokht-api.atremandegar.workers.dev/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({type:'message',name:cn.value,contact:cc.value,product:cp.value,desc:cm.value,hp:hp.value})});if(!r.ok)throw 0;s.textContent='پیامت ارسال شد، به‌زودی جواب می‌دهیم 🌷';e.target.reset()}catch{s.textContent='ارسال نشد. لطفاً از دکمهٔ واتساپ یا اینستاگرام پیام بده.'}};
+function ask(id){const p=P.find(x=>x.id==id);modal.classList.remove('open');cp.value=p?p.title:'';document.getElementById('contactbox').scrollIntoView({behavior:'smooth'})}
 function leaves(){const c=document.querySelector('.leaves'),cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c'];
  for(let i=0;i<22;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;width:${14+Math.random()*22}px;height:${14+Math.random()*22}px;background:${cols[i%5]};animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*15}s;opacity:${.5+Math.random()*.4}`;c.appendChild(s)}}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

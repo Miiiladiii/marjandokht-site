@@ -8,7 +8,8 @@ export default{async fetch(req,env){
  if(u.pathname==='/api/submit'&&req.method==='POST'){
   const t=await req.text(); if(t.length>12_000_000)return J({error:'big'},413);
   let d;try{d=JSON.parse(t)}catch{return J({error:'bad'},400)}
-  const rec={ts:Date.now(),type:d.type==='feedback'?'feedback':'product',name:String(d.name||'').slice(0,100),title:String(d.title||'').slice(0,200),category:String(d.category||'').slice(0,50),price:String(d.price||'').slice(0,30),desc:String(d.desc||'').slice(0,3000),images:(Array.isArray(d.images)?d.images:[]).slice(0,10).filter(x=>typeof x==='string'&&x.startsWith('data:image/'))};
+  if(d.hp)return J({ok:true}); // spam trap
+  const rec={ts:Date.now(),type:['feedback','message'].includes(d.type)?d.type:'product',name:String(d.name||'').slice(0,100),contact:String(d.contact||'').slice(0,60),product:String(d.product||'').slice(0,200),title:String(d.title||'').slice(0,200),category:String(d.category||'').slice(0,50),price:String(d.price||'').slice(0,30),desc:String(d.desc||'').slice(0,3000),images:(Array.isArray(d.images)?d.images:[]).slice(0,10).filter(x=>typeof x==='string'&&x.startsWith('data:image/'))};
   await env.KV.put('sub:'+String(rec.ts).padStart(15,'0'),JSON.stringify(rec));
   return J({ok:true});}
  if(u.pathname==='/api/products'&&req.method==='GET'){

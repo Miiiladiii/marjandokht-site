@@ -19,6 +19,7 @@ h2{color:var(--accent);margin:22px 0 4px}
 <div id="app" style="display:none">
 <h1 style="color:var(--accent);text-align:center">مدیریت سایت مرجان‌دخت</h1>
 <button class="b s" onclick="openNew()">＋ محصول جدید</button>
+<div id="msgw" style="display:none"><h2>پیام مشتریان <span class="tag" id="msgn"></span></h2><div id="msgs"></div></div>
 <div id="inboxw" style="display:none"><h2>رسیده از مرجان‌دخت <span class="tag" id="inboxn"></span></h2><div id="inbox"></div></div>
 <h2>محصولات</h2><div id="list"></div></div>
 <div id="ed"><div class="box" id="edb"></div></div></div>
@@ -59,9 +60,15 @@ async function ok(isNew){const v={title:$('f_t').value.trim(),category:$('f_c').
  if(await save()){closeEd();draw()}}
 async function top_(){const [p]=P.splice(cur,1);P.unshift(p);if(await save()){closeEd();draw()}}
 async function rmv(){if(!confirm('از سایت حذف شود؟'))return;P.splice(cur,1);if(await save()){closeEd();draw()}}
+const wa=c=>{c=String(c).replace(/[^\d]/g,'');if(c.startsWith('0'))c='98'+c.slice(1);return c};
 async function inbox(){try{subs=await (await api('/api/list')).json()}catch{return}
- $('inboxw').style.display=subs.length?'block':'none';$('inboxn').textContent=subs.length;
- $('inbox').innerHTML=subs.map((s,i)=>s.type=='feedback'?`<div class="box">💬 ${esc(s.desc)}<button class="b g" onclick="rm(${i})">خوانده شد</button></div>`:`<div class="box"><div class="item"><img src="${esc(s.images[0]||'')}"><div><b>${esc(s.title)}</b><small>${esc(s.category)} ${esc(s.price)}</small></div></div><div>${esc(s.desc)}</div><button class="b s" onclick="acc(${i})">افزودن به سایت</button><button class="b g" onclick="rm(${i})">رد کردن</button></div>`).join('')}
+ const ms=subs.map((s,i)=>[s,i]).filter(([s])=>s.type=='message');$('msgw').style.display=ms.length?'block':'none';$('msgn').textContent=ms.length;
+ $('msgs').innerHTML=ms.map(([s,i])=>`<div class="box"><b>${esc(s.name)}</b> <small>${esc(s.contact)}${s.product?' · '+esc(s.product):''}</small><div style="margin:8px 0">${esc(s.desc)}</div>
+ <a class="b s" style="display:block;text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/${wa(s.contact)}?text=${encodeURIComponent('سلام '+s.name+'، از مرجان‌دخت. ')}">جواب در واتساپ</a>
+ <a class="b" style="display:block;text-align:center;text-decoration:none" href="tel:${esc(s.contact)}">تماس تلفنی</a>
+ <button class="b g" onclick="rm(${i})">جواب دادم، پاک شود</button></div>`).join('');
+ const rest=subs.map((s,i)=>[s,i]).filter(([s])=>s.type!='message');$('inboxw').style.display=rest.length?'block':'none';$('inboxn').textContent=rest.length;
+ $('inbox').innerHTML=rest.map(([s,i])=>s.type=='feedback'?`<div class="box">💬 ${esc(s.desc)}<button class="b g" onclick="rm(${i})">خوانده شد</button></div>`:`<div class="box"><div class="item"><img src="${esc(s.images[0]||'')}"><div><b>${esc(s.title)}</b><small>${esc(s.category)} ${esc(s.price)}</small></div></div><div>${esc(s.desc)}</div><button class="b s" onclick="acc(${i})">افزودن به سایت</button><button class="b g" onclick="rm(${i})">رد کردن</button></div>`).join('')}
 async function rm(i){try{await api('/api/del?key='+encodeURIComponent(subs[i].key),{method:'DELETE'});await inbox()}catch{say('خطا',1)}}
 async function acc(i){const s=subs[i];say('در حال افزودن…');try{const im=[];for(const d of s.images)im.push(await up(await (await fetch(d)).blob()));
  P.unshift({id:'m'+s.ts,title:s.title,category:S.categories.includes(s.category)?s.category:S.categories[0],price:String(s.price||'').replace(/[^\d]/g,''),desc:s.desc,images:im,sold:false});
