@@ -12,10 +12,12 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%238c3b4a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%23f0c27a'%3E❦%3C/text%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css"></head><body>
 <header class="hero"><div class="leaves" aria-hidden="true"></div><svg class="hills" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true"><path d="M0 170 L180 90 L320 150 L520 60 L700 150 L900 80 L1100 160 L1280 100 L1440 150 V300 H0Z" fill="#3a3f78" opacity=".55"/><path d="M0 220 Q240 140 480 210 T960 190 T1440 210 V300 H0Z" fill="#c9d4f2"/><path d="M0 255 Q300 205 620 250 T1440 240 V300 H0Z" fill="#eef3fb"/></svg>
-<div class="hero-in"><div class="orn">❄ ❦ ❄</div><h1 id="name"></h1><p id="tag"></p><p class="sub">دیوارکوب · پتینهٔ هنری · گوشوارهٔ دست‌ساز</p><a class="btn alt" href="#shop">دیدن کارها</a></div>
+<div class="hero-in"><div class="brand">❄ مرجان‌دخت ❄</div>
+<div class="orn" id="ban-ic">❦</div><h1 id="name">مرجان‌دخت</h1><p id="tag">هنرمند مستقل · عاشق خلق زیبایی</p>
+<p class="sub" id="ban-sub">دیوارکوب · پتینهٔ هنری · گوشوارهٔ دست‌ساز</p>
+<a class="btn alt" href="#contactbox" id="ban-cta" onclick="giftAsk()" style="display:none">سفارش هدیه</a> <a class="btn" href="#shop">دیدن کارها</a></div>
+<div class="reel" aria-label="کارهای مرجان‌دخت"><div class="track" id="track"></div></div>
 <div class="down">↓</div></header>
-<div id="yalda" style="display:none"><b>🍉 هدیهٔ یلدا</b> — یک کار دست‌ساز، هدیه‌ای که سال‌ها می‌ماند. سفارش اختصاصی هم می‌پذیریم. <a href="#contactbox" onclick="giftAsk()" style="color:#f0c27a;font-weight:700">سفارش هدیه ←</a></div>
-<script>if(Date.now()<Date.parse('2026-12-22T00:00:00+03:30'))document.getElementById('yalda').style.display='block'</script>
 <div id="shop"></div>
 <nav id="cats"></nav>
 <noscript><!--NS-START--><h1>مرجان‌دخت</h1><p>مرجان‌دخت هنرمندی مستقل است و سال‌هاست نقاشی می‌کشد و تدریس می‌کند؛ با رنگ‌روغن، آبرنگ، مداد رنگی و دیجیتال. هر دیوارکوب، پتینه و گوشواره را با دست و با حوصله می‌سازد؛ کارهایی که هر کدام داستان و رنگ خودش را دارد.</p><ul><li>دیوارکوب پتینه — پتینه هنری</li><li>دیوارکوب دختر و گربهٔ سیاه — دیوارکوب</li><li>دیوارکوب بانو و گربه (ورق طلا) — دیوارکوب</li><li>دیوارکوب پیتزا — دیوارکوب</li><li>دیوارکوب سرو و آهو — دیوارکوب</li><li>دیوارکوب گل و مرغ — دیوارکوب</li><li>دیوارکوب بانوی راه‌راه — دیوارکوب</li><li>گوشوارهٔ فریدا — گوشواره</li><li>گوشوارهٔ دختر و گربه — گوشواره</li><li>گوشوارهٔ گل‌های زرد — گوشواره</li><li>قالیچهٔ نقاشی‌شده — نقاشی</li></ul><!--NS-END--></noscript>
@@ -33,10 +35,11 @@
 <footer>پیام بدهید تا کار سفارشی هم بسازیم ✦ © مرجان‌دخت</footer>
 <div id="modal"><div class="box"><button class="x" onclick="modal.classList.remove('open')">×</button><div id="mb"></div></div></div>
 <script>
-const $=id=>document.getElementById(id);let S,P,cat='همه';
+const $=id=>document.getElementById(id);const YALDA=Date.now()<Date.parse('2026-12-22T00:00:00+03:30');let S,P,cat='همه';
 const wa=(t)=>S.whatsapp?`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`:`https://ig.me/m/${S.instagram}`;
 const money=p=>p?Number(p).toLocaleString('fa-IR')+' تومان':'قیمت: پیام بدهید';
-function draw(){
+let _sig='';function reel(){const L=P.filter(p=>p.images[0]&&!p.sold);const sig=L.map(p=>p.images[0]).join();if(sig===_sig)return;_sig=sig;const one=L.map(p=>`<div class="fr" onclick="show('${p.id}')"><img src="${p.images[0]}" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async"></div>`).join('');$('track').innerHTML=one+one}
+function draw(){reel();
  $('cats').innerHTML=['همه',...S.categories].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join('');
  $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph" style="background-image:url('${p.images[0]||''}')"></div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
 }
@@ -44,7 +47,7 @@ function show(id){const p=P.find(x=>x.id==id);
  $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
  modal.classList.add('open');}
 Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
- S=s;P=p;$('name').textContent=s.name;$('tag').textContent=s.tagline;$('about').textContent=s.about;
+ S=s;P=p;if(YALDA){$('name').textContent='هدیهٔ یلدا';$('tag').textContent='یک کار دست‌ساز، هدیه‌ای که سال‌ها می‌ماند';$('ban-ic').textContent='🍉';$('ban-sub').textContent='سفارش اختصاصی هم می‌پذیریم';$('ban-cta').style.display='inline-block'}else{$('name').textContent=s.name;$('tag').textContent=s.tagline}$('about').textContent=s.about;
  $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
  draw();leaves();
  fetch('https://marjandokht-api.atremandegar.workers.dev/api/products').then(r=>r.ok?r.json():0).then(a=>{if(Array.isArray(a)&&a.length&&JSON.stringify(a)!==JSON.stringify(P)){P=a;draw()}}).catch(()=>{});});
