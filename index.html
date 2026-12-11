@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>مرجان‌دخت | هنر دست‌ساز</title>
+<meta name="description" content="دیوارکوب، پتینه هنری و گوشواره دست‌ساز مرجان‌دخت">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><h1 id="name"></h1><div class="orn">✦ ✦ ✦</div><p id="tag"></p></header>
+<nav id="cats"></nav>
+<main><div class="grid" id="grid"></div>
+<section class="about"><div class="orn">✦</div><h2>دربارهٔ هنرمند</h2><p id="about"></p><p id="contact" style="margin-top:14px"></p></section></main>
+<footer>© مرجان‌دخت</footer>
+<div id="modal"><div class="box"><button class="x" onclick="modal.classList.remove('open')">×</button><div id="mb"></div></div></div>
+<script>
+const $=id=>document.getElementById(id);let S,P,cat='همه';
+const wa=(t)=>S.whatsapp?`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`:`https://ig.me/m/${S.instagram}`;
+const money=p=>p?Number(p).toLocaleString('fa-IR')+' تومان':'قیمت: پیام بدهید';
+function draw(){
+ $('cats').innerHTML=['همه',...S.categories].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join('');
+ $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph" style="background-image:url('${p.images[0]||''}')"></div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
+}
+function show(id){const p=P.find(x=>x.id==id);
+ $('mb').innerHTML=p.images.map(i=>`<img src="${i}" loading="lazy" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش / پرسش</a>`}`;
+ modal.classList.add('open');}
+Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=>r.json())]).then(([s,p])=>{
+ S=s;P=p;$('name').textContent=s.name;$('tag').textContent=s.tagline;$('about').textContent=s.about;
+ $('contact').innerHTML=`<a class="btn" href="https://instagram.com/${s.instagram}" target="_blank" rel="noopener">اینستاگرام</a>`+(s.whatsapp?`<a class="btn alt" href="${wa('سلام')}" target="_blank" rel="noopener">واتساپ</a>`:'');
+ draw();});
+</script></body></html>
