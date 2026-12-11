@@ -88,3 +88,29 @@ h2::after{content:"";position:absolute;right:0;left:0;bottom:0;height:10px;backg
 .card{position:relative}
 .vals div,section.about{background:linear-gradient(145deg,#ffffffd0,#ffffff80)}
 .vals div::before{content:"";display:block;height:6px;margin:-6px -6px 10px;border-radius:99px;background:linear-gradient(90deg,#ff9fb8,#ffd98a,#8fd6ff,#c9a8ff);opacity:.9}
+/* ================= AUTUMN theme (overrides) ================= */
+:root{--bg:#fbf1e4;--ink:#2e1a1a;--accent:#8c3b4a;--gold:#c98a2b;--muted:#8a6f66}
+body{background:radial-gradient(1200px 600px at 85% -10%,#ffe2b8 0,transparent 60%),radial-gradient(900px 500px at 0% 30%,#ffd0c2 0,transparent 60%),linear-gradient(#fff7ec,#fbf1e4 45%,#f8e6e0)}
+body::before{background:radial-gradient(420px 320px at 12% 22%,#e8793a44,transparent 70%),radial-gradient(520px 380px at 90% 40%,#c2415544,transparent 70%),radial-gradient(460px 360px at 25% 85%,#f2b84b55,transparent 70%),radial-gradient(380px 300px at 80% 92%,#9b2d3044,transparent 70%)}
+header.hero{background:radial-gradient(620px 460px at 20% 22%,#ffd27a 0,#ffd27a00 60%),radial-gradient(900px 520px at 85% 90%,#c2561faa 0,transparent 65%),radial-gradient(700px 500px at 15% 95%,#9b2d30aa 0,transparent 65%),linear-gradient(180deg,#3a1226,#7a2a35 50%,#c2602a)}
+header.hero::before{background:#ffe9a8;box-shadow:0 0 70px 30px #ffc85e66,0 0 160px 70px #ffb04a33}
+.hero .orn,.brand{color:#ffe0a0}
+.hero h1{background-image:linear-gradient(120deg,#fff,#ffe2a6 50%,#ffc2a0)}
+.hero p{color:#ffeedd}.hero .sub{color:#ffd9b8}
+.hero-in{background:#ffffff1f;box-shadow:0 20px 60px #2a0a1466,inset 0 1px 0 #ffffff66}
+.leaves i{top:-30px;border-radius:0 80% 0 80%;background:#c2561f;box-shadow:none;animation:leaf linear infinite}
+@keyframes leaf{0%{transform:translate3d(0,0,0) rotate(0)}50%{transform:translate3d(60px,55vh,0) rotate(280deg)}100%{transform:translate3d(-30px,108vh,0) rotate(560deg)}}
+.btn{background:linear-gradient(135deg,#a3374f,#d2602f);box-shadow:0 6px 18px #a3374f45}
+.btn:hover{box-shadow:0 10px 24px #a3374f60}
+.btn.alt{background:linear-gradient(135deg,#f0c060,#d9962b);color:#3a1a05;box-shadow:0 6px 18px #d9962b55}
+nav button.on{background:linear-gradient(135deg,#a3374f,#d2602f);box-shadow:0 4px 14px #a3374f50}
+nav{background:#ffffff66;box-shadow:0 8px 30px #6b2a2e18}
+.card{box-shadow:0 10px 30px #6b2a2e1a,inset 0 0 0 1px #c98a2b44}
+.card:hover{box-shadow:0 18px 40px #6b2a2e30}
+.card .ph{background:#f1dfcf}
+.vals div::before{background:linear-gradient(90deg,#d2602f,#f0b84b,#a3374f,#7a3b1c)}
+.vals div,section.about{box-shadow:0 8px 28px #6b2a2e14}
+#modal{background:#2a0a1480}
+#modal .box{box-shadow:0 30px 80px #2a0a1477}
+.price{color:#a3374f}
+@media(prefers-reduced-motion:reduce){.leaves i{animation:none}}
