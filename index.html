@@ -32,4 +32,5 @@ Promise.all([fetch('site.json').then(r=>r.json()),fetch('products.json').then(r=
  draw();leaves();});
 function leaves(){const c=document.querySelector('.leaves'),cols=['#c2561f','#d98a2b','#9b2d30','#e0b04a','#7a3b1c'];
  for(let i=0;i<22;i++){const s=document.createElement('i');s.style.cssText=`left:${Math.random()*100}%;width:${14+Math.random()*22}px;height:${14+Math.random()*22}px;background:${cols[i%5]};animation-duration:${9+Math.random()*10}s;animation-delay:${-Math.random()*15}s;opacity:${.5+Math.random()*.4}`;c.appendChild(s)}}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script></body></html>
