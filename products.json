@@ -1,3 +1,13 @@
 [
-  {"id":"sample-1","title":"نمونه محصول (حذف شود)","category":"دیوارکوب","price":"","desc":"این یک نمونه است. با صفحهٔ admin.html محصول واقعی اضافه کنید.","images":[],"sold":false}
+ {
+  "id": "p-patine-1",
+  "title": "دیوارکوب پتینه",
+  "category": "پتینه هنری",
+  "price": "",
+  "desc": "تلفیق نقاشی و دکوپاژ",
+  "images": [
+   "images/p-patine-1.jpg"
+  ],
+  "sold": false
+ }
 ]
