@@ -22,6 +22,8 @@ print(B,"products:",len(P),"images ok" if ok else "PROBLEMS")
 sys.exit(0 if ok else 1)
 PY
 done
+# CSS guard: a later "background:" shorthand on .ph would wipe the photo size (this broke the photos once)
+[ "$(grep -c '\.card \.ph{background:' style.css)" -le 1 ] || bad "style.css: .ph background shorthand overridden"
 # local files must equal live files
 for f in index.html admin.html send.html style.css products.json site.json sw.js; do
  a=$(curl -sL -m 15 https://marjandokht.atremandegar.workers.dev/$f | md5); b=$(md5 -q $f); [ "$a" = "$b" ] || bad "live $f differs from local (not deployed?)"; done

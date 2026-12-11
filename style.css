@@ -107,7 +107,7 @@ nav button.on{background:linear-gradient(135deg,#a3374f,#d2602f);box-shadow:0 4p
 nav{background:#ffffff66;box-shadow:0 8px 30px #6b2a2e18}
 .card{box-shadow:0 10px 30px #6b2a2e1a,inset 0 0 0 1px #c98a2b44}
 .card:hover{box-shadow:0 18px 40px #6b2a2e30}
-.card .ph{background:#f1dfcf}
+.card .ph{background-color:#f1dfcf}
 .vals div::before{background:linear-gradient(90deg,#d2602f,#f0b84b,#a3374f,#7a3b1c)}
 .vals div,section.about{box-shadow:0 8px 28px #6b2a2e14}
 #modal{background:#2a0a1480}
