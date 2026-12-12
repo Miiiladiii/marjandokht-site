@@ -19,6 +19,8 @@ export default{async fetch(req,env,ctx){
   return J({ok:true});}
  if(u.pathname==='/api/products'&&req.method==='GET'){
   const v=await env.KV.get('products');return v?new Response(v,{headers:{...CORS,'content-type':'application/json','cache-control':'public,max-age=30'}}):J({error:'none'},404);}
+ if(u.pathname==='/api/site'&&req.method==='GET'){
+  const v=await env.KV.get('site');return v?new Response(v,{headers:{...CORS,'content-type':'application/json','cache-control':'public,max-age=30'}}):J({error:'none'},404);}
  if(u.pathname.startsWith('/img/')&&req.method==='GET'){
   const {value,metadata}=await env.KV.getWithMetadata('img:'+u.pathname.slice(5),'arrayBuffer');
   return value?new Response(value,{headers:{...CORS,'content-type':(metadata&&metadata.type)||'image/jpeg','cache-control':'public,max-age=86400'}}):J({error:'nf'},404);}
@@ -26,6 +28,7 @@ export default{async fetch(req,env,ctx){
  if(req.headers.get('x-key')!==env.ADMIN_KEY)return J({error:'no'},401);
  if(u.pathname==='/api/check')return J({ok:true});
  if(u.pathname==='/api/products'&&req.method==='PUT'){const t=await req.text();JSON.parse(t);await env.KV.put('products',t);return J({ok:true});}
+ if(u.pathname==='/api/site'&&req.method==='PUT'){const t=await req.text();JSON.parse(t);await env.KV.put('site',t);return J({ok:true});}
  if(u.pathname==='/api/img'&&req.method==='POST'){
   const n=(u.searchParams.get('name')||'').replace(/[^\w.-]/g,'');if(!n)return J({error:'name'},400);
   const b=await req.arrayBuffer();if(b.byteLength>5_000_000)return J({error:'big'},413);

@@ -21,7 +21,8 @@ h2{color:var(--accent);margin:22px 0 4px}
 <button class="b s" onclick="openNew()">＋ محصول جدید</button>
 <div id="msgw" style="display:none"><h2>پیام مشتریان <span class="tag" id="msgn"></span></h2><div id="msgs"></div></div>
 <div id="inboxw" style="display:none"><h2>رسیده از مرجان‌دخت <span class="tag" id="inboxn"></span></h2><div id="inbox"></div></div>
-<h2>محصولات</h2><div id="list"></div></div>
+<h2>محصولات</h2><div id="list"></div>
+<h2>تنظیمات سایت</h2><button class="b g" onclick="openSet()">✎ متن‌ها، دسته‌ها، واتساپ و اینستاگرام</button></div>
 <div id="ed"><div class="box" id="edb"></div></div></div>
 <script>
 const API="https://marjandokht-api.atremandegar.workers.dev";const $=id=>document.getElementById(id);
@@ -31,21 +32,21 @@ function say(t,bad){const m=$('msg');m.textContent=t;m.style.background=bad?'#b3
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{'x-key':K,...(o.headers||{})}});if(!r.ok)throw new Error(r.status);return r}
 async function login(){K=$('key').value.trim()||K;try{await api('/api/check');localStorage.setItem('mk',K);start()}catch{say('کلید اشتباه است',1)}}
 async function start(){$('login').style.display='none';$('app').style.display='block';
- S=await (await fetch('site.json')).json();
+ S=await (await fetch('site.json')).json();try{const r=await fetch(API+'/api/site');if(r.ok){const x=await r.json();if(x&&x.name)S=x}}catch{}
  try{const r=await fetch(API+'/api/products');P=r.ok?await r.json():await (await fetch('products.json')).json()}catch{P=await (await fetch('products.json')).json()}
  draw();await inbox()}
 const price=p=>p.sold?'فروخته شد':(p.price?Number(p.price).toLocaleString('fa-IR')+' تومان':'بدون قیمت');
 function draw(){$('list').innerHTML=P.map((p,i)=>`<div class="box item" onclick="edit(${i})"><img src="${esc(p.images[0]||'')}"><div><b>${esc(p.title)}</b><small>${esc(p.category)} · ${price(p)}</small></div></div>`).join('')||'<div class="box">هنوز محصولی نیست</div>'}
 async function save(){try{await api('/api/products',{method:'PUT',body:JSON.stringify(P),headers:{'content-type':'application/json'}});say('ذخیره شد ✔');return true}catch{say('ذخیره نشد! اینترنت را چک کن',1);return false}}
 function form(p,isNew){return `<h2 style="margin-top:0">${isNew?'محصول جدید':'ویرایش'}</h2>
-${isNew?'<label class="l">عکس‌ها</label><input id="f_img" type="file" accept="image/*" multiple>':'<div class="ph">'+p.images.map(i=>`<img src="${esc(i)}">`).join('')+'</div>'}
+${isNew?'<label class="l">عکس‌ها</label><input id="f_img" type="file" accept="image/*" multiple>':'<div class="ph">'+p.images.map((i,k)=>`<div style="position:relative"><img src="${esc(i)}"><button class="b r sm" style="position:absolute;top:0;left:0;padding:2px 9px;margin:0" onclick="delImg(${k})">✕</button></div>`).join('')+'</div><label class="l">عکس تازه اضافه کن</label><input id="f_add" type="file" accept="image/*" multiple>'}
 <label class="l">اسم</label><input id="f_t" value="${esc(p.title)}">
 <label class="l">دسته</label><select id="f_c">${S.categories.map(c=>`<option ${c==p.category?'selected':''}>${esc(c)}</option>`).join('')}</select>
 <label class="l">قیمت (تومان) — خالی یعنی «پیام بدهید»</label><input id="f_p" type="number" inputmode="numeric" value="${esc(p.price)}">
 <label class="l">توضیحات</label><textarea id="f_d" rows="3">${esc(p.desc)}</textarea>
 ${isNew?'':`<label style="display:block;margin:8px 0"><input type="checkbox" id="f_s" style="width:auto" ${p.sold?'checked':''}> فروخته شد</label>`}
 <button class="b s" onclick="ok(${isNew})">${isNew?'افزودن به سایت':'ذخیره'}</button>
-${isNew?'':`<button class="b g" onclick="top_()">بالای صفحه ببر</button><button class="b r" onclick="rmv()">حذف از سایت</button>`}
+${isNew?'':`<button class="b g" onclick="top_()">بالای صفحه ببر</button><button class="b g" onclick="mv(-1)">یکی بالاتر</button><button class="b g" onclick="mv(1)">یکی پایین‌تر</button><button class="b r" onclick="rmv()">حذف از سایت</button>`}
 <button class="b g" onclick="closeEd()">بستن</button>`}
 function show(h){$('edb').innerHTML=h;$('ed').style.display='block'}function closeEd(){$('ed').style.display='none'}
 function edit(i){cur=i;show(form(P[i],false))}
@@ -56,10 +57,27 @@ async function ok(isNew){const v={title:$('f_t').value.trim(),category:$('f_c').
  if(!v.title)return say('اسم را بنویس',1);
  if(isNew){const fs=[...$('f_img').files];if(!fs.length)return say('حداقل یک عکس بگذار',1);say('در حال ارسال عکس…');
   try{const im=[];for(const f of fs)im.push(await up(await shrink(f)));P.unshift({id:'a'+Date.now(),...v,images:im,sold:false})}catch{return say('عکس ارسال نشد',1)}}
- else Object.assign(P[cur],v,{sold:$('f_s').checked});
+ else{const fs=[...$('f_add').files];if(fs.length){say('در حال ارسال عکس…');try{for(const f of fs)P[cur].images.push(await up(await shrink(f)))}catch{return say('عکس ارسال نشد',1)}}Object.assign(P[cur],v,{sold:$('f_s').checked})}
  if(await save()){closeEd();draw()}}
+function delImg(k){if(P[cur].images.length<2)return say('حداقل یک عکس لازم است',1);if(!confirm('این عکس حذف شود؟'))return;P[cur].images.splice(k,1);save().then(()=>show(form(P[cur],false)))}
+async function mv(d){const j=cur+d;if(j<0||j>=P.length)return;[P[cur],P[j]]=[P[j],P[cur]];if(await save()){closeEd();draw()}}
 async function top_(){const [p]=P.splice(cur,1);P.unshift(p);if(await save()){closeEd();draw()}}
 async function rmv(){if(!confirm('از سایت حذف شود؟'))return;P.splice(cur,1);if(await save()){closeEd();draw()}}
+function openSet(){show(`<h2 style="margin-top:0">تنظیمات سایت</h2>
+<label class="l">نام</label><input id="s_n" value="${esc(S.name)}">
+<label class="l">جملهٔ زیر نام</label><input id="s_t" value="${esc(S.tagline)}">
+<label class="l">دربارهٔ هنرمند (هر پاراگراف در یک خط جدا)</label><textarea id="s_a" rows="9">${esc(S.about)}</textarea>
+<label class="l">شمارهٔ واتساپ</label><input id="s_w" inputmode="tel" value="${esc(S.phone||'')}">
+<label class="l">آیدی اینستاگرام (بدون @)</label><input id="s_i" value="${esc(S.instagram)}" dir="ltr">
+<label class="l">دسته‌ها (هر دسته در یک خط)</label><textarea id="s_c" rows="5">${esc(S.categories.join('\n'))}</textarea>
+<button class="b s" onclick="saveSet()">ذخیره</button><button class="b g" onclick="closeEd()">بستن</button>`)}
+async function saveSet(){const f=x=>x.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));let ph=f($('s_w').value).replace(/[^\d]/g,'');
+ if(ph&&!/^(09\d{9}|989\d{9})$/.test(ph))return say('شمارهٔ واتساپ درست نیست',1);
+ const wa_=ph?(ph.startsWith('0')?'98'+ph.slice(1):ph):'';
+ let cs=$('s_c').value.split('\n').map(x=>x.trim()).filter(Boolean);P.forEach(p=>{if(p.category&&!cs.includes(p.category))cs.push(p.category)});
+ const n=$('s_n').value.trim();if(!n)return say('نام را بنویس',1);
+ const N={...S,name:n,tagline:$('s_t').value.trim(),about:$('s_a').value.trim(),phone:ph?'0'+wa_.slice(2):'',whatsapp:wa_,instagram:$('s_i').value.trim().replace(/^@/,''),categories:cs};
+ try{await api('/api/site',{method:'PUT',body:JSON.stringify(N),headers:{'content-type':'application/json'}});S=N;say('ذخیره شد ✔');closeEd()}catch{say('ذخیره نشد! اینترنت را چک کن',1)}}
 const wa=c=>{c=String(c).replace(/[^\d]/g,'');if(c.startsWith('0'))c='98'+c.slice(1);return c};
 async function inbox(){try{subs=await (await api('/api/list')).json()}catch{return}
  const ms=subs.map((s,i)=>[s,i]).filter(([s])=>s.type=='message');$('msgw').style.display=ms.length?'block':'none';$('msgn').textContent=ms.length;

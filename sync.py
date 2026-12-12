@@ -23,5 +23,9 @@ for p in api:
             subprocess.run(["ffmpeg","-y","-loglevel","error","-i","images/"+b,"-vf","scale=420:-2","-q:v","7","-map_metadata","-1","images/t/"+b]); continue
         new.append(u)
     p["images"]=new
+try:
+    st=json.loads(get(A+"/api/site"))
+    if st.get("name"): json.dump(st,open("site.json","w"),ensure_ascii=False,indent=1); print("site synced")
+except Exception as e: print("no site override:",e)
 json.dump(api,open("products.json","w"),ensure_ascii=False,indent=1)
 print("synced",len(api),"products,",n,"new images")
