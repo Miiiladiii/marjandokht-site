@@ -18,6 +18,12 @@ for p in P:
     for i in p["images"]:
         d=U(B+"/"+i).read()
         if d[:2]!=b"\xff\xd8" or len(d)<20000: print("FAIL bad image",i,len(d));ok=False
+        if i.startswith("images/"):
+            for v in (i.replace(".jpg",".webp").split("?")[0], i.replace("images/","images/t/").replace(".jpg",".webp").split("?")[0]):
+                try:
+                    w=U(B+"/"+v).read()
+                    if w[:4]!=b"RIFF" or len(w)<3000: print("FAIL bad webp",v);ok=False
+                except Exception: print("FAIL missing webp",v);ok=False
 print(B,"products:",len(P),"images ok" if ok else "PROBLEMS")
 sys.exit(0 if ok else 1)
 PY

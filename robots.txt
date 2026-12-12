@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /admin
-Sitemap: https://marjandokht.atremandegar.workers.dev/sitemap.xml
+Sitemap: https://miiiladiii.github.io/marjandokht-site/sitemap.xml
