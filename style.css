@@ -134,3 +134,5 @@ body.off .leaves i,body.off .track{animation-play-state:paused}
 #modal{background:#2a0a14cc}
 .btn{box-shadow:none;transition:none}.btn:hover{transform:none;box-shadow:none}
 section.vals,section.about,footer{content-visibility:auto;contain-intrinsic-size:auto 400px}
+
+#about{text-align:right;line-height:2.1;margin:10px 0}#about p{margin:0 0 12px}

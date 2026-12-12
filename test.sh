@@ -9,7 +9,13 @@ for B in https://marjandokht.atremandegar.workers.dev https://miiiladiii.github.
  python3 - "$B" <<'PY' || fail=1
 import json,sys,urllib.request,struct
 B=sys.argv[1]
-U=lambda u:urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=15)
+def U(u):
+    import time
+    for k in range(3):
+        try: return urllib.request.urlopen(urllib.request.Request(u,headers={"User-Agent":"Mozilla/5.0"}),timeout=20)
+        except Exception as e:
+            if k==2: raise
+            time.sleep(2)
 P=json.loads(U(B+"/products.json").read());ok=True
 S=json.loads(U(B+"/site.json").read())
 if not S.get("whatsapp","").startswith("98") or len(S["whatsapp"])!=12: print("FAIL whatsapp number",S.get("whatsapp"));ok=False
