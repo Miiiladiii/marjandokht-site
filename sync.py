@@ -15,8 +15,8 @@ for p in api:
     for u in p["images"]:
         b=os.path.basename(u.split("?")[0])
         if b in old: new.append(old[b]); continue
-        if u.startswith("http"):
-            data=get(u)
+        if u.startswith("http") or u.startswith("/img/"):
+            data=get(A+u if u.startswith("/") else u)
             if data[:2]==b"\xff\xd8" and len(data)>5000: open("images/"+b,"wb").write(data); new.append("images/"+b); n+=1
             import subprocess; os.makedirs("images/t",exist_ok=True); w=b.rsplit(".",1)[0]
             subprocess.run(["cwebp","-quiet","-q","68","-m","6","-resize","800","0","images/"+b,"-o","images/"+w+".webp"]); subprocess.run(["cwebp","-quiet","-q","52","-m","6","-resize","360","0","images/"+b,"-o","images/t/"+w+".webp"])

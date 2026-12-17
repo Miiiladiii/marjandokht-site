@@ -16,7 +16,7 @@ h1,h2{text-align:center;color:var(--accent)}.ok{text-align:center;color:#2a7a3a;
 <textarea id="fb" rows="4" placeholder="چه چیزی را عوض کنیم؟ چه چیزی را دوست داشتی؟" required></textarea>
 <button class="btn alt">ارسال نظر</button><div class="ok" id="m2"></div></form>
 <script>
-const API="https://marjandokht-api.atremandegar.workers.dev";
+const API=(location.hostname.endsWith('github.io')?'https://marjandokht-api.atremandegar.workers.dev':'');
 const $=id=>document.getElementById(id);
 async function shrink(f){const b=await createImageBitmap(f);const r=Math.min(1,1200/Math.max(b.width,b.height));const c=document.createElement('canvas');c.width=b.width*r;c.height=b.height*r;c.getContext('2d').drawImage(b,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)}
 $('imgs').onchange=async e=>{$('prev').innerHTML='';for(const f of [...e.target.files].slice(0,10)){const i=new Image();i.src=URL.createObjectURL(f);$('prev').appendChild(i)}};

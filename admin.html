@@ -25,8 +25,8 @@ h2{color:var(--accent);margin:22px 0 4px}
 <h2>تنظیمات سایت</h2><button class="b g" onclick="openSet()">✎ متن‌ها، دسته‌ها، واتساپ و اینستاگرام</button></div>
 <div id="ed"><div class="box" id="edb"></div></div></div>
 <script>
-const API="https://marjandokht-api.atremandegar.workers.dev";const $=id=>document.getElementById(id);
-let K=localStorage.getItem('mk')||'',P=[],S={categories:[]},subs=[],cur=null,tmp=[];
+const API=(location.hostname.endsWith('github.io')?'https://marjandokht-api.atremandegar.workers.dev':'');const $=id=>document.getElementById(id);
+const fix=u=>String(u).replace('https://marjandokht-api.atremandegar.workers.dev',API);let K=localStorage.getItem('mk')||'',P=[],S={categories:[]},subs=[],cur=null,tmp=[];
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function say(t,bad){const m=$('msg');m.textContent=t;m.style.background=bad?'#b33':'#2a7a3a';m.style.display='block';clearTimeout(say.t);say.t=setTimeout(()=>m.style.display='none',3000)}
 async function api(p,o={}){const r=await fetch(API+p,{...o,headers:{'x-key':K,...(o.headers||{})}});if(!r.ok)throw new Error(r.status);return r}
@@ -36,7 +36,7 @@ async function start(){$('login').style.display='none';$('app').style.display='b
  try{const r=await fetch(API+'/api/products');P=r.ok?await r.json():await (await fetch('products.json')).json()}catch{P=await (await fetch('products.json')).json()}
  draw();await inbox()}
 const price=p=>p.sold?'فروخته شد':(p.price?Number(p.price).toLocaleString('fa-IR')+' تومان':'بدون قیمت');
-function draw(){$('list').innerHTML=P.map((p,i)=>`<div class="box item" onclick="edit(${i})"><img src="${esc(p.images[0]||'')}"><div><b>${esc(p.title)}</b><small>${esc(p.category)} · ${price(p)}</small></div></div>`).join('')||'<div class="box">هنوز محصولی نیست</div>'}
+function draw(){$('list').innerHTML=P.map((p,i)=>`<div class="box item" onclick="edit(${i})"><img src="${esc(fix(p.images[0]||''))}"><div><b>${esc(p.title)}</b><small>${esc(p.category)} · ${price(p)}</small></div></div>`).join('')||'<div class="box">هنوز محصولی نیست</div>'}
 async function save(){try{await api('/api/products',{method:'PUT',body:JSON.stringify(P),headers:{'content-type':'application/json'}});say('ذخیره شد ✔');return true}catch{say('ذخیره نشد! اینترنت را چک کن',1);return false}}
 function form(p,isNew){return `<h2 style="margin-top:0">${isNew?'محصول جدید':'ویرایش'}</h2>
 ${isNew?'<label class="l">عکس‌ها</label><input id="f_img" type="file" accept="image/*" multiple>':'<div class="ph">'+p.images.map((i,k)=>`<div style="position:relative"><img src="${esc(i)}"><button class="b r sm" style="position:absolute;top:0;left:0;padding:2px 9px;margin:0" onclick="delImg(${k})">✕</button></div>`).join('')+'</div><label class="l">عکس تازه اضافه کن</label><input id="f_add" type="file" accept="image/*" multiple>'}
