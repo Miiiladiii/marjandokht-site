@@ -4,8 +4,8 @@ import json,re,html
 S=json.load(open('site.json'));P=json.load(open('products.json'));U=S['url'].rstrip('/')
 def ab(i): i=i.split('?')[0]; return i if i.startswith('http') else U+'/'+i
 ld={"@context":"https://schema.org","@type":"Store","name":S['name'],"url":U+"/","description":S['tagline']+" — "+S['about'][:160],"sameAs":["https://instagram.com/"+S['instagram']],"inLanguage":"fa",
- "hasOfferCatalog":{"@type":"OfferCatalog","name":"کارهای دست‌ساز","itemListElement":[
-  {"@type":"Offer","itemOffered":{"@type":"Product","name":p['title'],"description":p['desc'].replace('\n',' '),"image":ab(p['images'][0]) if p['images'] else None,"category":p['category']},**({"price":p['price'],"priceCurrency":"IRR"} if False else {})} for p in P]}}
+ "image":ab(P[0]['images'][0]) if P and P[0]['images'] else None}
+ld=[ld,{"@context":"https://schema.org","@type":"ItemList","name":"کارهای دست‌ساز","itemListElement":[{"@type":"ListItem","position":n,"name":p['title'],"url":f"{U}/p/{p['id']}"} for n,p in enumerate(P,1)]}]
 seo=f'''<!--SEO-START-->
 <meta name="description" content="{html.escape(S['tagline'])} — دیوارکوب، پتینهٔ هنری و گوشوارهٔ دست‌ساز. سفارش اختصاصی.">
 <link rel="canonical" href="{U}/"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR">
