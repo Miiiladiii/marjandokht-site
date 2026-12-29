@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fa" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>مرجان‌دخت | هنر دست‌ساز</title>
+<title>مرجان‌دخت | دیوارکوب، پتینه و گوشوارهٔ دست‌ساز</title>
 <!--SEO-START-->
 <meta name="description" content="هنرمند مستقل · عاشق خلق زیبایی — دیوارکوب، پتینهٔ هنری و گوشوارهٔ دست‌ساز. سفارش اختصاصی.">
 <link rel="canonical" href="https://marjandokht.ir/"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR">
@@ -46,13 +46,13 @@ function imgFail(i){const n=+i.dataset.f||0;i.dataset.f=n+1;if(n>=6){i.style.opa
  if(n<=1&&s.includes('/t/')){i.src=s.replace('/t/','/');return}
  if(n<=2){const alt=/^https?:/.test(s)?SMAP[b]:API+'/img/'+b.replace(/\.webp$/,'.jpg');if(alt&&alt!==s){i.src=alt;return}}
  setTimeout(()=>{i.src=s+(s.includes('?')?'&':'?')+'r='+Date.now()},1200*n+600)}
-const $=id=>document.getElementById(id);const YALDA=Date.now()<Date.parse('2026-12-22T00:00:00+03:30');let S,P,cat='همه';
+const $=id=>document.getElementById(id);const YALDA=Date.now()<Date.parse('2026-12-22T00:00:00+03:30');let S,P,cat='همه';const PG=new Set((window.__D?window.__D.p:[]).map(p=>p.id));
 const wa=(t)=>S.whatsapp?`https://wa.me/${S.whatsapp}?text=${encodeURIComponent(t)}`:`https://ig.me/m/${S.instagram}`;
 const money=p=>p?Number(p).toLocaleString('fa-IR')+' تومان':'قیمت: پیام بدهید';
 let _sig='';function reel(){const L=P.filter(p=>p.images[0]&&!p.sold);const sig=L.map(p=>p.images[0]).join();if(sig===_sig)return;_sig=sig;const one=L.map(p=>`<div class="fr" onclick="show('${p.id}')"><img src="${th(p.images[0])}" onerror="imgFail(this)" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="130" height="130"></div>`).join('');$('track').innerHTML=one+one}
 function draw(){reel();
  $('cats').innerHTML=['همه',...S.categories].map(c=>`<button class="${c==cat?'on':''}" onclick="cat='${c}';draw()">${c}</button>`).join('');
- $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph">${p.images[0]?`<img src="${th(p.images[0])}" onerror="imgFail(this)" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="400" height="400">`:'✦'}</div><div class="in"><h3>${p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
+ $('grid').innerHTML=P.filter(p=>cat=='همه'||p.category==cat).map(p=>`<div class="card" onclick="show('${p.id}')"><div class="ph">${p.images[0]?`<img src="${th(p.images[0])}" onerror="imgFail(this)" alt="${p.title.replace(/"/g,'')}" loading="lazy" decoding="async" width="400" height="400">`:'✦'}</div><div class="in"><h3>${PG.has(p.id)?`<a href="p/${p.id}" onclick="event.preventDefault()" style="color:inherit;text-decoration:none">${p.title}</a>`:p.title}</h3><div class="${p.sold?'sold':'price'}">${p.sold?'فروخته شد':money(p.price)}</div></div></div>`).join('');
 }
 function show(id){const p=P.find(x=>x.id==id);
  $('mb').innerHTML=p.images.map(i=>`<img src="${wp(i)}" onerror="imgFail(this)" loading="lazy" decoding="async" alt="${p.title}">`).join('')+`<h2>${p.title}</h2><p>${p.desc.replace(/\n/g,'<br>')}</p><p class="price">${p.sold?'فروخته شد':money(p.price)}</p>${p.sold?'':`<a class="btn" href="${wa('سلام، دربارهٔ «'+p.title+'» سؤال دارم')}" target="_blank" rel="noopener">سفارش در واتساپ</a> <button class="btn alt" onclick="ask('${p.id}')">ارسال پیام در سایت</button>`}`;
