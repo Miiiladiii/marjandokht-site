@@ -15,6 +15,7 @@ async function handle(req){
  const u=new URL(req.url),get=req.method==='GET'||req.method==='HEAD',main=/^(www\\.)?marjandokht\\.ir$/.test(u.hostname)
  if(u.hostname==='www.marjandokht.ir')return new Response(null,{status:301,headers:{location:SITE+u.pathname+u.search}})
  if(u.pathname==='/google97e51954dcc796eb.html')return new Response('google-site-verification: google97e51954dcc796eb.html',{headers:{'content-type':'text/html'}})
+ if(main&&get&&/^\\/[cp]\\/[\\w-]+(\\/|\\.html)$/.test(u.pathname))return new Response(null,{status:301,headers:{location:SITE+u.pathname.replace(/(\\/|\\.html)$/,'')+u.search}})
  let p=u.pathname.replace(/\\/index\\.html$/,'/');if(p.endsWith('.html'))p=p.slice(0,-5)
  const a=get&&Object.prototype.hasOwnProperty.call(A,p)&&A[p]
  if(a){

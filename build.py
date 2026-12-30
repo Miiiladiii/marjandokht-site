@@ -12,7 +12,7 @@ seo=f'''<!--SEO-START-->
 <meta property="og:image" content="{ab(P[0]['images'][0]) if P and P[0]['images'] else ''}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("<","\\u003c")}</script>
 <!--SEO-END-->'''
-ns='<!--NS-START--><h1>'+html.escape(S['name'])+'</h1><p>'+html.escape(S['about'])+'</p><ul>'+''.join(f"<li>{html.escape(p['title'])} — {html.escape(p['category'])}</li>" for p in P)+'</ul><!--NS-END-->'
+ns='<!--NS-START--><h2>'+html.escape(S['name'])+'</h2><p>'+html.escape(S['about'])+'</p><ul>'+''.join(f"<li>{html.escape(p['title'])} — {html.escape(p['category'])}</li>" for p in P)+'</ul><!--NS-END-->'
 h=open('index.html').read()
 h=re.sub(r'<!--SEO-START-->.*?<!--SEO-END-->',lambda m:seo,h,flags=re.S)
 h=re.sub(r'<!--NS-START-->.*?<!--NS-END-->',lambda m:ns,h,flags=re.S)
@@ -33,6 +33,12 @@ C.update({c:v for c,v in X['topics'].items() if c not in C and _ids&set(v['works
 os.makedirs('c',exist_ok=True)
 E=lambda t:html.escape(t,quote=True)
 W=[p for p in P if re.fullmatch(r'[\w-]+',p['id'],re.A)]
+def dim(i):  # width/height so the page does not jump while the photo loads
+ f=i.split('?')[0]
+ if not os.path.exists(f): return ''
+ import subprocess
+ n=re.findall(r'pixel(?:Width|Height): (\d+)',subprocess.run(['sips','-g','pixelWidth','-g','pixelHeight',f],capture_output=True,text=True).stdout)
+ return f' width="{n[0]}" height="{n[1]}"' if len(n)==2 else ''
 def pic(i,t=''):
  i=i.split('?')[0];w=re.sub(r'\.jpg$','.webp',i)
  if i.startswith('images/') and os.path.exists(w): i=w
@@ -56,7 +62,7 @@ for p in W:
 <script type="application/ld+json">{json.dumps(j,ensure_ascii=False).replace("<",chr(92)+"u003c")}</script>
 <style>*{{box-sizing:border-box;margin:0}}body{{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:#fbf1e4;color:#3a1a22;line-height:2}}a{{color:#8c3b4a}}main{{max-width:680px;margin:auto;padding:18px}}img{{display:block;width:100%;height:auto;border-radius:18px;margin:12px 0}}h1{{font-size:1.5rem}}.btn{{display:inline-block;background:#8c3b4a;color:#fff;padding:9px 24px;border-radius:99px;text-decoration:none;margin:12px 0}}.r{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:8px}}.r img{{aspect-ratio:1;object-fit:cover;margin:0}}h2{{font-size:1.1rem;margin-top:26px}}</style></head><body><main>
 <nav><a href="/">{E(S['name'])}</a> › {CL(c)}</nav><h1>{E(t)}</h1>
-{''.join(f'<img src="{E(pic(i))}" alt="{E(t)}، {E(c)} دست‌ساز {E(S["name"])}">' for i in p['images'])}
+{''.join(f'<img src="{E(pic(i))}" alt="{E(t)}، {E(c)} دست‌ساز {E(S["name"])}"{dim(i)}{' loading="lazy"' if k else ' fetchpriority="high"'}>' for k,i in enumerate(p['images']))}
 {f'<p>{E(v)}</p>' if v else ''}<p>{E(p['desc']).replace(chr(10),'<br>')}</p><p><b>{price}</b></p>
 {'' if p['sold'] else f'<a class="btn" href="{E(wa)}" rel="noopener">سفارش در واتساپ</a>'}
 {TL(p['id'])}<h2>کارهای دیگر</h2><div class="r">{''.join(f'<a href="/p/{q["id"]}"><img src="{E(pic(q["images"][0],1))}" alt="{E(q["title"])}" loading="lazy">{E(q["title"])}</a>' for q in rel)}</div>
@@ -85,6 +91,12 @@ def card(p):
 h=re.sub(r'<!--GR-START-->.*?<!--GR-END-->',lambda m:'<!--GR-START-->'+''.join(map(card,W))+'<!--GR-END-->',h,flags=re.S)
 h=re.sub(r'<!--CL-START-->.*?<!--CL-END-->',lambda m:'<!--CL-START-->'+' · '.join(f'<a href="c/{v["slug"]}" style="color:inherit">{E(v["h1"])}</a>' for v in C.values())+'<!--CL-END-->',h,flags=re.S)
 open('index.html','w').write(h)
-sm=lambda u,ims=():f'<url><loc>{u}</loc>'+''.join(f'<image:image><image:loc>{E(ab(i))}</image:loc></image:image>' for i in ims)+'</url>'
+import subprocess,datetime
+def lm(u):  # real last change of the page, from git
+ f=(u[len(U)+1:]+'.html') if u!=U+'/' else 'index.html'
+ g=lambda *a:subprocess.run(['git',*a,'--',f],capture_output=True,text=True).stdout.strip()
+ d=g('log','-1','--format=%cs')
+ return datetime.date.today().isoformat() if not d or g('status','--porcelain') else d
+sm=lambda u,ims=():f'<url><loc>{u}</loc><lastmod>{lm(u)}</lastmod>'+''.join(f'<image:image><image:loc>{E(ab(i))}</image:loc></image:image>' for i in ims)+'</url>'
 open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+sm(U+'/')+''.join(sm(f"{U}/c/{v['slug']}") for v in C.values())+''.join(sm(f"{U}/p/{p['id']}",p['images']) for p in W)+'</urlset>')
 print("built",len(P),"products")
