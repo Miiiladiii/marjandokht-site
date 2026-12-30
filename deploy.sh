@@ -7,6 +7,7 @@ git add -A && git commit -qm "${1:-update}" ; git push -q
 D=/tmp/marjan-dist; rm -rf $D && mkdir -p $D/public
 cp _headers $D/public/ 2>/dev/null; cp -R robots.txt sitemap.xml index.html admin.html send.html style.css sw.js site.json products.json images p c $D/public/ 2>/dev/null
 cp google*.html $D/public/ 2>/dev/null
+python3 tools/build_edge.py $D/public/_arvan.js  # bundle for the Arvan copy (public content only)
 cp edge/worker.js $D/worker.js
 cat > $D/wrangler.toml <<T
 name = "marjandokht"

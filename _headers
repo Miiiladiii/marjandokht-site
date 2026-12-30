@@ -8,3 +8,7 @@
   Cache-Control: no-cache
 /products.json
   Cache-Control: no-cache
+/_arvan.js
+  Access-Control-Allow-Origin: https://panel.arvancloud.ir
+  X-Robots-Tag: noindex
+  Cache-Control: no-cache
