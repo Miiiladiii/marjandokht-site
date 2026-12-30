@@ -22,12 +22,12 @@ async function handle(req){
   if(img){const s=atob(a[1]);body=new Uint8Array(s.length);for(let i=0;i<s.length;i++)body[i]=s.charCodeAt(i)}
   const h={'content-type':a[0],'cache-control':img?'public, max-age=2592000':'no-cache'};if(!main||p==='/admin')h['x-robots-tag']='noindex'
   return new Response(body,{headers:h})}
- const api=/^\\/(api|img)\\//.test(u.pathname)
+ const api=/^\\/(api|img|images)\\//.test(u.pathname)
  if(!api&&(main||!get))return new Response('not found',{status:404})
  const h=new Headers();for(const k of ['content-type','x-key','accept','user-agent']){const v=req.headers.get(k);if(v)h.set(k,v)}
  const init={method:req.method,headers:h,redirect:'manual'};if(!get)init.body=await req.arrayBuffer()
  // the relay sometimes hangs: start another try every 2.5 s, first answer wins (repeating is safe except for customer messages)
- const one=async b=>{const r=await fetch(b+u.pathname+u.search,init);const t=await r.arrayBuffer(),o={'cache-control':'no-store'},ct=r.headers.get('content-type');if(r.status>=500)throw r.status;if(ct)o['content-type']=ct;if(/^\\/img\\//.test(u.pathname)&&r.status===200)o['cache-control']='public, max-age=2592000';return new Response(t,{status:r.status,headers:o})}
+ const one=async b=>{const r=await fetch(b+u.pathname+u.search,init);const t=await r.arrayBuffer(),o={'cache-control':'no-store'},ct=r.headers.get('content-type');if(r.status>=500)throw r.status;if(ct)o['content-type']=ct;if(/^\\/(img|images)\\//.test(u.pathname)&&r.status===200)o['cache-control']='public, max-age=2592000';return new Response(t,{status:r.status,headers:o})}
  const hosts=!api?[SITE]:main?[API]:[API,SITE],n=u.pathname==='/api/submit'?1:6
  const wait=ms=>new Promise(r=>setTimeout(r,ms)),run=[];let last='relay timeout'
  for(let k=0;k<n;k++){run.push(one(hosts[k%hosts.length]).catch(e=>{last=e;return null}))   // fetch only from here, never inside a timer callback (Arvan refuses it)
