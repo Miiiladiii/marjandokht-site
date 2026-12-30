@@ -46,10 +46,11 @@ for p in W:
  d=f"{t}، {c} دست‌ساز کار {S['name']}. "+(v or p['desc'].replace('\n','، '))
  im=ab(p['images'][0]) if p['images'] else ''
  j={"@context":"https://schema.org","@type":"VisualArtwork","name":t,"url":u,"image":im,"description":d,"artform":c,"inLanguage":"fa","creator":{"@type":"Person","name":S['name'],"url":U+"/"}}
+ j=[j,{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":n,"name":a,"item":b} for n,(a,b) in enumerate([(S['name'],U+'/')]+([(c,U+'/c/'+C[c]['slug'])] if c in C else [])+[(t,u)],1)]}]
  wa='https://wa.me/'+S['whatsapp']+'?text='+urllib.parse.quote(f'سلام، دربارهٔ «{t}» سؤال دارم')
  price='فروخته شد' if p['sold'] else (f"{int(p['price']):,} تومان" if str(p['price']).isdigit() else 'قیمت: پیام بدهید')
  rel=sorted((q for q in W if q is not p and q['images']),key=lambda q:q['category']!=c)[:4]
- open(f"p/{p['id']}.html",'w').write(f'''<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+ open(f"p/{p['id']}.html",'w').write(f'''<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="max-image-preview:large"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{E(X['titles'].get(p['id'],t+' | '+c+' دست‌ساز'))} | {E(S['name'])}</title><meta name="description" content="{E(d[:155])}"><link rel="canonical" href="{u}">
 <meta property="og:type" content="article"><meta property="og:locale" content="fa_IR"><meta property="og:url" content="{u}"><meta property="og:title" content="{E(t)} | {E(S['name'])}"><meta property="og:description" content="{E(d[:155])}"><meta property="og:image" content="{E(im)}">
 <script type="application/ld+json">{json.dumps(j,ensure_ascii=False).replace("<",chr(92)+"u003c")}</script>
@@ -67,11 +68,11 @@ for c,v in C.items():
  j=[{"@context":"https://schema.org","@type":"CollectionPage","name":v['h1'],"url":u,"inLanguage":"fa","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":n,"name":p['title'],"url":f"{U}/p/{p['id']}"} for n,p in enumerate(L,1)]}},
   {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":S['name'],"item":U+"/"},{"@type":"ListItem","position":2,"name":c,"item":u}]}]
  wa='https://wa.me/'+S['whatsapp']+'?text='+urllib.parse.quote(f'سلام، دربارهٔ «{c}» سؤال دارم')
- open(f"c/{v['slug']}.html",'w').write('<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+ open(f"c/{v['slug']}.html",'w').write('<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="robots" content="max-image-preview:large"><meta name="viewport" content="width=device-width,initial-scale=1">'
  f'<title>{E(v["title"])} | {E(S["name"])}</title><meta name="description" content="{E(v["text"][0][:155])}"><link rel="canonical" href="{u}"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:url" content="{u}"><meta property="og:title" content="{E(v["title"])}"><meta property="og:description" content="{E(v["text"][0][:155])}"><meta property="og:image" content="{E(ab(L[0]["images"][0]))}">'
  f'<script type="application/ld+json">{json.dumps(j,ensure_ascii=False).replace("<",chr(92)+"u003c")}</script>{CSS}</head><body><main><nav><a href="/">{E(S["name"])}</a> › {E(c)}</nav><h1>{E(v["h1"])}</h1><p>{E(v["text"][0])}</p><div class="r">'
  +''.join(f'<a href="/p/{p["id"]}"><img src="{E(pic(p["images"][0],1))}" alt="{E(p["title"])}، {E(c)} دست‌ساز" loading="lazy">{E(p["title"])}</a>' for p in L)
- +'</div><div style="margin-top:20px">'+''.join(f'<p>{E(t)}</p>' for t in v['text'][1:])+f'</div><a class="btn" href="{E(wa)}" rel="noopener">پیام در واتساپ</a><h2>دسته‌های دیگر</h2><p>'
+ +'</div><div style="margin-top:20px">'+''.join(f'<h2>{E(t[3:])}</h2>' if t.startswith('## ') else f'<p>{E(t)}</p>' for t in v['text'][1:])+f'</div><a class="btn" href="{E(wa)}" rel="noopener">پیام در واتساپ</a><h2>دسته‌های دیگر</h2><p>'
  +' · '.join(CL(k) for k in C if k!=c)+f' · <a href="/">همهٔ کارها</a></p></main></body></html>')
 for f in os.listdir('c'):
  if f[:-5] not in [v['slug'] for v in C.values()]: os.remove('c/'+f)
