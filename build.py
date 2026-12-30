@@ -27,6 +27,8 @@ open('robots.txt','w').write(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitema
 # one crawlable page per work: /p/<id>
 import os,shutil,urllib.parse
 shutil.rmtree('p',ignore_errors=True);os.makedirs('p')
+X=json.load(open('seo.json'));C={c:v for c,v in X['cats'].items() if any(p['category']==c for p in P)}
+os.makedirs('c',exist_ok=True)
 E=lambda t:html.escape(t,quote=True)
 W=[p for p in P if re.fullmatch(r'[\w-]+',p['id'],re.A)]
 def pic(i,t=''):
@@ -34,9 +36,11 @@ def pic(i,t=''):
  if i.startswith('images/') and os.path.exists(w): i=w
  if t and os.path.exists(i.replace('images/','images/t/')): i=i.replace('images/','images/t/')
  return i if i.startswith('http') else '/'+i.lstrip('/')
+CL=lambda c:f'<a href="/c/{C[c]["slug"]}">{E(c)}</a>' if c in C else E(c)
 for p in W:
  t,c,u=p['title'],p['category'],f"{U}/p/{p['id']}"
- d=f"{t}؛ {c} دست‌ساز، کار {S['name']}. "+p['desc'].replace('\n','، ')
+ v=X['works'].get(p['id'],'')
+ d=f"{t}، {c} دست‌ساز کار {S['name']}. "+(v or p['desc'].replace('\n','، '))
  im=ab(p['images'][0]) if p['images'] else ''
  j={"@context":"https://schema.org","@type":"VisualArtwork","name":t,"url":u,"image":im,"description":d,"artform":c,"inLanguage":"fa","creator":{"@type":"Person","name":S['name'],"url":U+"/"}}
  wa='https://wa.me/'+S['whatsapp']+'?text='+urllib.parse.quote(f'سلام، دربارهٔ «{t}» سؤال دارم')
@@ -47,11 +51,30 @@ for p in W:
 <meta property="og:type" content="article"><meta property="og:locale" content="fa_IR"><meta property="og:url" content="{u}"><meta property="og:title" content="{E(t)} | {E(S['name'])}"><meta property="og:description" content="{E(d[:155])}"><meta property="og:image" content="{E(im)}">
 <script type="application/ld+json">{json.dumps(j,ensure_ascii=False).replace("<",chr(92)+"u003c")}</script>
 <style>*{{box-sizing:border-box;margin:0}}body{{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:#fbf1e4;color:#3a1a22;line-height:2}}a{{color:#8c3b4a}}main{{max-width:680px;margin:auto;padding:18px}}img{{display:block;width:100%;height:auto;border-radius:18px;margin:12px 0}}h1{{font-size:1.5rem}}.btn{{display:inline-block;background:#8c3b4a;color:#fff;padding:9px 24px;border-radius:99px;text-decoration:none;margin:12px 0}}.r{{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:8px}}.r img{{aspect-ratio:1;object-fit:cover;margin:0}}h2{{font-size:1.1rem;margin-top:26px}}</style></head><body><main>
-<nav><a href="/">{E(S['name'])}</a> › {E(c)}</nav><h1>{E(t)}</h1>
+<nav><a href="/">{E(S['name'])}</a> › {CL(c)}</nav><h1>{E(t)}</h1>
 {''.join(f'<img src="{E(pic(i))}" alt="{E(t)}، {E(c)} دست‌ساز {E(S["name"])}">' for i in p['images'])}
-<p>{E(p['desc']).replace(chr(10),'<br>')}</p><p><b>{price}</b></p>
+{f'<p>{E(v)}</p>' if v else ''}<p>{E(p['desc']).replace(chr(10),'<br>')}</p><p><b>{price}</b></p>
 {'' if p['sold'] else f'<a class="btn" href="{E(wa)}" rel="noopener">سفارش در واتساپ</a>'}
 <h2>کارهای دیگر</h2><div class="r">{''.join(f'<a href="/p/{q["id"]}"><img src="{E(pic(q["images"][0],1))}" alt="{E(q["title"])}" loading="lazy">{E(q["title"])}</a>' for q in rel)}</div>
 <p style="margin-top:22px"><a href="/">همهٔ کارهای {E(S['name'])}</a></p></main></body></html>''')
-open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{x}</loc></url>' for x in [U+'/']+[f"{U}/p/{p['id']}" for p in W])+'</urlset>')
+CSS='<style>*{box-sizing:border-box;margin:0}body{font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;background:#fbf1e4;color:#3a1a22;line-height:2}a{color:#8c3b4a}main{max-width:680px;margin:auto;padding:18px}img{display:block;width:100%;height:auto;border-radius:18px;margin:12px 0}h1{font-size:1.5rem}.btn{display:inline-block;background:#8c3b4a;color:#fff;padding:9px 24px;border-radius:99px;text-decoration:none;margin:12px 0}.r{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-top:8px}.r img{aspect-ratio:1;object-fit:cover;margin:0}h2{font-size:1.1rem;margin-top:26px}</style>'
+for c,v in C.items():
+ u=f"{U}/c/{v['slug']}";L=[p for p in W if p['category']==c and p['images']]
+ if not L: continue
+ j=[{"@context":"https://schema.org","@type":"CollectionPage","name":v['h1'],"url":u,"inLanguage":"fa","mainEntity":{"@type":"ItemList","itemListElement":[{"@type":"ListItem","position":n,"name":p['title'],"url":f"{U}/p/{p['id']}"} for n,p in enumerate(L,1)]}},
+  {"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":S['name'],"item":U+"/"},{"@type":"ListItem","position":2,"name":c,"item":u}]}]
+ wa='https://wa.me/'+S['whatsapp']+'?text='+urllib.parse.quote(f'سلام، دربارهٔ «{c}» سؤال دارم')
+ open(f"c/{v['slug']}.html",'w').write('<!DOCTYPE html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+ f'<title>{E(v["title"])} | {E(S["name"])}</title><meta name="description" content="{E(v["text"][0][:155])}"><link rel="canonical" href="{u}"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR"><meta property="og:url" content="{u}"><meta property="og:title" content="{E(v["title"])}"><meta property="og:description" content="{E(v["text"][0][:155])}"><meta property="og:image" content="{E(ab(L[0]["images"][0]))}">'
+ f'<script type="application/ld+json">{json.dumps(j,ensure_ascii=False).replace("<",chr(92)+"u003c")}</script>{CSS}</head><body><main><nav><a href="/">{E(S["name"])}</a> › {E(c)}</nav><h1>{E(v["h1"])}</h1><p>{E(v["text"][0])}</p><div class="r">'
+ +''.join(f'<a href="/p/{p["id"]}"><img src="{E(pic(p["images"][0],1))}" alt="{E(p["title"])}، {E(c)} دست‌ساز" loading="lazy">{E(p["title"])}</a>' for p in L)
+ +'</div><div style="margin-top:20px">'+''.join(f'<p>{E(t)}</p>' for t in v['text'][1:])+f'</div><a class="btn" href="{E(wa)}" rel="noopener">پیام در واتساپ</a><h2>دسته‌های دیگر</h2><p>'
+ +' · '.join(CL(k) for k in C if k!=c)+f' · <a href="/">همهٔ کارها</a></p></main></body></html>')
+for f in os.listdir('c'):
+ if f[:-5] not in [v['slug'] for v in C.values()]: os.remove('c/'+f)
+h=open('index.html').read()
+h=re.sub(r'<!--CL-START-->.*?<!--CL-END-->',lambda m:'<!--CL-START-->'+' · '.join(f'<a href="c/{v["slug"]}" style="color:inherit">{E(v["h1"])}</a>' for v in C.values())+'<!--CL-END-->',h,flags=re.S)
+open('index.html','w').write(h)
+sm=lambda u,ims=():f'<url><loc>{u}</loc>'+''.join(f'<image:image><image:loc>{E(ab(i))}</image:loc></image:image>' for i in ims)+'</url>'
+open('sitemap.xml','w').write('<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">'+sm(U+'/')+''.join(sm(f"{U}/c/{v['slug']}") for v in C.values())+''.join(sm(f"{U}/p/{p['id']}",p['images']) for p in W)+'</urlset>')
 print("built",len(P),"products")
