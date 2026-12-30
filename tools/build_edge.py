@@ -9,7 +9,7 @@ for f in ['index.html','admin.html','send.html','sw.js','style.css','robots.txt'
  k='/' if f=='index.html' else '/'+(f[:-5] if s=='.html' else f)
  A[k]=[T[s],base64.b64encode(b).decode() if s=='.webp' else b.decode()]
 js='''const API='https://marjandokht.atremandegar.workers.dev', SITE='https://marjandokht.ir'
-const A=%s
+const A=__A__
 addEventListener('fetch',e=>{e.respondWith(handle(e.request).catch(x=>new Response('edge error: '+x,{status:502})))})
 async function handle(req){
  const u=new URL(req.url),get=req.method==='GET'||req.method==='HEAD',main=/^(www\\.)?marjandokht\\.ir$/.test(u.hostname)
@@ -26,6 +26,12 @@ async function handle(req){
  if(!api&&(main||!get))return new Response('not found',{status:404})
  const h=new Headers();for(const k of ['content-type','x-key','accept','user-agent']){const v=req.headers.get(k);if(v)h.set(k,v)}
  const init={method:req.method,headers:h,redirect:'manual'};if(!get)init.body=await req.arrayBuffer()
- return fetch((api?API:SITE)+u.pathname+u.search,init)}
-'''%json.dumps(A)
+ // the relay sometimes hangs: start another try every 2.5 s, first answer wins (repeating is safe except for customer messages)
+ const one=async b=>{const r=await fetch(b+u.pathname+u.search,init);const t=await r.arrayBuffer(),o={'cache-control':'no-store'},ct=r.headers.get('content-type');if(r.status>=500)throw r.status;if(ct)o['content-type']=ct;if(/^\\/img\\//.test(u.pathname)&&r.status===200)o['cache-control']='public, max-age=2592000';return new Response(t,{status:r.status,headers:o})}
+ const hosts=!api?[SITE]:main?[API]:[API,SITE],n=u.pathname==='/api/submit'?1:6
+ const wait=ms=>new Promise(r=>setTimeout(r,ms)),run=[];let last='relay timeout'
+ for(let k=0;k<n;k++){run.push(one(hosts[k%hosts.length]).catch(e=>{last=e;return null}))   // fetch only from here, never inside a timer callback (Arvan refuses it)
+  const got=await Promise.race([...run.map(p=>p.then(r=>r||new Promise(()=>{}))),wait(n===1?20000:2500)]);if(got)return got}
+ throw last}
+'''.replace('__A__',json.dumps(A),1)
 pathlib.Path(sys.argv[1]).write_text(js);print(len(A),'files',len(js)//1024,'KB')
