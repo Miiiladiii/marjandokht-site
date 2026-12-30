@@ -7,7 +7,7 @@ ld={"@context":"https://schema.org","@type":"Store","name":S['name'],"url":U+"/"
  "image":ab(P[0]['images'][0]) if P and P[0]['images'] else None}
 ld=[ld,{"@context":"https://schema.org","@type":"ItemList","name":"کارهای دست‌ساز","itemListElement":[{"@type":"ListItem","position":n,"name":p['title'],"url":f"{U}/p/{p['id']}"} for n,p in enumerate(P,1)]}]
 seo=f'''<!--SEO-START-->
-<meta name="description" content="{html.escape(S['tagline'])} — دیوارکوب، پتینهٔ هنری و گوشوارهٔ دست‌ساز. سفارش اختصاصی.">
+<meta name="description" content="خرید دیوارکوب دست‌ساز (گربه، گل و مرغ، سرو، پتینه)، گوشواره هنری و تابلو نقاشی، مستقیم از هنرمند. سفارش طرح اختصاصی در واتساپ.">
 <link rel="canonical" href="{U}/"><meta property="og:type" content="website"><meta property="og:locale" content="fa_IR">
 <meta property="og:image" content="{ab(P[0]['images'][0]) if P and P[0]['images'] else ''}">
 <script type="application/ld+json">{json.dumps(ld,ensure_ascii=False).replace("<","\\u003c")}</script>
@@ -76,6 +76,12 @@ for c,v in C.items():
 for f in os.listdir('c'):
  if f[:-5] not in [v['slug'] for v in C.values()]: os.remove('c/'+f)
 h=open('index.html').read()
+# static cards: crawlers (and slow phones) see the works before JS runs; draw() replaces them
+def card(p):
+ pr='فروخته شد' if p['sold'] else (f"{int(p['price']):,} تومان" if str(p['price']).isdigit() else 'قیمت: پیام بدهید')
+ im=f'<img src="{E(pic(p["images"][0],1).lstrip("/"))}" alt="{E(p["title"])}" loading="lazy" decoding="async" width="400" height="400">' if p['images'] else '✦'
+ return f'<a class="card" href="p/{p["id"]}" style="color:inherit;text-decoration:none"><div class="ph">{im}</div><div class="in"><h3>{E(p["title"])}</h3><div class="{"sold" if p["sold"] else "price"}">{pr}</div></div></a>'
+h=re.sub(r'<!--GR-START-->.*?<!--GR-END-->',lambda m:'<!--GR-START-->'+''.join(map(card,W))+'<!--GR-END-->',h,flags=re.S)
 h=re.sub(r'<!--CL-START-->.*?<!--CL-END-->',lambda m:'<!--CL-START-->'+' · '.join(f'<a href="c/{v["slug"]}" style="color:inherit">{E(v["h1"])}</a>' for v in C.values())+'<!--CL-END-->',h,flags=re.S)
 open('index.html','w').write(h)
 sm=lambda u,ims=():f'<url><loc>{u}</loc>'+''.join(f'<image:image><image:loc>{E(ab(i))}</image:loc></image:image>' for i in ims)+'</url>'
